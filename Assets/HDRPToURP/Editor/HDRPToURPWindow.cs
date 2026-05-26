@@ -9,7 +9,6 @@ namespace HDRPToURP.Editor
     public sealed class HDRPToURPWindow : EditorWindow
     {
         const string WindowTitle = "HDRP to URP";
-        const string UxmlPath = "Assets/HDRPToURP/Editor/UI/HDRPToURPWindow.uxml";
 
         Label _summaryLabel;
         Label _logLabel;
@@ -34,10 +33,11 @@ namespace HDRPToURP.Editor
 
         void CreateGUI()
         {
-            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
+            var uxmlPath = GetUxmlPath();
+            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(uxmlPath);
             if (uxml == null)
             {
-                rootVisualElement.Add(new Label($"UI が見つかりません: {UxmlPath}"));
+                rootVisualElement.Add(new Label($"UI が見つかりません: {uxmlPath}"));
                 return;
             }
 
@@ -147,6 +147,18 @@ namespace HDRPToURP.Editor
             _summaryLabel != null &&
             _logLabel != null &&
             _resultsList != null;
+
+        string GetUxmlPath()
+        {
+            var script = MonoScript.FromScriptableObject(this);
+            var scriptPath = AssetDatabase.GetAssetPath(script);
+
+            if (string.IsNullOrEmpty(scriptPath))
+                return "Assets/HDRPToURP/Editor/UI/HDRPToURPWindow.uxml";
+
+            var editorFolder = Path.GetDirectoryName(scriptPath);
+            return $"{editorFolder}/UI/HDRPToURPWindow.uxml";
+        }
 
         static void PingTarget(Object target)
         {
