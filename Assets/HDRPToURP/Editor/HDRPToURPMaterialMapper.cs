@@ -3,6 +3,13 @@ using UnityEngine;
 
 namespace HDRPToURP.Editor
 {
+    public enum HDRPToURPMaterialTargetMode
+    {
+        Default,
+        ForceLit,
+        ForceUnlit
+    }
+
     public static class HDRPToURPMaterialMapper
     {
         static readonly Dictionary<string, string> ShaderNameMap = new()
@@ -48,7 +55,13 @@ namespace HDRPToURP.Editor
             ("_Parallax", "_Parallax"),
         };
 
-        public static bool TryConvert(Material material, out string message)
+        public static bool TryConvert(Material material, out string message) =>
+            TryConvert(material, HDRPToURPMaterialTargetMode.Default, out message);
+
+        public static bool TryConvert(
+            Material material,
+            HDRPToURPMaterialTargetMode targetMode,
+            out string message)
         {
             message = string.Empty;
             if (material == null)
@@ -64,7 +77,7 @@ namespace HDRPToURP.Editor
                 return false;
             }
 
-            var targetShaderName = ResolveUrpShaderName(sourceShaderName);
+            var targetShaderName = ResolveUrpShaderName(sourceShaderName, targetMode);
             var targetShader = Shader.Find(targetShaderName);
             if (targetShader == null)
             {
@@ -85,8 +98,16 @@ namespace HDRPToURP.Editor
             return true;
         }
 
-        public static string ResolveUrpShaderName(string hdrpShaderName)
+        public static string ResolveUrpShaderName(
+            string hdrpShaderName,
+            HDRPToURPMaterialTargetMode targetMode = HDRPToURPMaterialTargetMode.Default)
         {
+            if (targetMode == HDRPToURPMaterialTargetMode.ForceLit)
+                return "Universal Render Pipeline/Lit";
+
+            if (targetMode == HDRPToURPMaterialTargetMode.ForceUnlit)
+                return "Universal Render Pipeline/Unlit";
+
             if (ShaderNameMap.TryGetValue(hdrpShaderName, out var mapped))
                 return mapped;
 

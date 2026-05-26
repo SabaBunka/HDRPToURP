@@ -22,7 +22,13 @@ namespace HDRPToURP.Editor
     {
         public static HDRPToURPConversionReport ConvertAll(
             IReadOnlyList<HDRPObjectEntry> entries,
-            UniversalRenderPipelineAsset urpAsset)
+            UniversalRenderPipelineAsset urpAsset) =>
+            ConvertAll(entries, urpAsset, HDRPToURPMaterialTargetMode.Default);
+
+        public static HDRPToURPConversionReport ConvertAll(
+            IReadOnlyList<HDRPObjectEntry> entries,
+            UniversalRenderPipelineAsset urpAsset,
+            HDRPToURPMaterialTargetMode materialTargetMode)
         {
             var report = new HDRPToURPConversionReport();
             if (entries == null || entries.Count == 0)
@@ -47,7 +53,7 @@ namespace HDRPToURP.Editor
 
                     var success = entry.Kind switch
                     {
-                        HDRPObjectKind.Material => ConvertMaterial(entry, report),
+                        HDRPObjectKind.Material => ConvertMaterial(entry, materialTargetMode, report),
                         HDRPObjectKind.VolumeProfile => ConvertVolumeProfile(entry, report),
                         HDRPObjectKind.RenderPipelineAsset => ConvertPipelineAsset(entry, urpAsset, report),
                         HDRPObjectKind.SceneComponent => ConvertSceneComponent(entry, report),
@@ -84,11 +90,14 @@ namespace HDRPToURP.Editor
             return AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
         }
 
-        static bool ConvertMaterial(HDRPObjectEntry entry, HDRPToURPConversionReport report)
+        static bool ConvertMaterial(
+            HDRPObjectEntry entry,
+            HDRPToURPMaterialTargetMode materialTargetMode,
+            HDRPToURPConversionReport report)
         {
             var material = (Material)entry.Target;
             Undo.RecordObject(material, "Convert HDRP Material to URP");
-            var success = HDRPToURPMaterialMapper.TryConvert(material, out var message);
+            var success = HDRPToURPMaterialMapper.TryConvert(material, materialTargetMode, out var message);
             if (success)
             {
                 EditorUtility.SetDirty(material);

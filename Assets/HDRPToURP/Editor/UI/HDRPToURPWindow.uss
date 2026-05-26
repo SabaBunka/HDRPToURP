@@ -35,6 +35,23 @@
     height: 28px;
 }
 
+.option-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.option-label {
+    min-width: 56px;
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+
+.material-target-dropdown {
+    min-width: 260px;
+    flex-grow: 1;
+}
+
 .summary {
     margin-bottom: 6px;
     -unity-font-style: bold;

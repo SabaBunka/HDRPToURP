@@ -9,6 +9,11 @@
             <ui:Button name="convert-button" text="すべて URP に変換" class="primary-button" />
         </ui:VisualElement>
 
+        <ui:VisualElement class="option-row">
+            <ui:Label text="変換先" class="option-label" />
+            <ui:DropdownField name="material-target-dropdown" class="material-target-dropdown" />
+        </ui:VisualElement>
+
         <ui:Label name="summary-label" text="スキャンしています..." class="summary" />
 
         <ui:ScrollView name="results-scroll" class="results-scroll">

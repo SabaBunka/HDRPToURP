@@ -15,6 +15,7 @@ namespace HDRPToURP.Editor
         VisualElement _resultsList;
         Button _scanButton;
         Button _convertButton;
+        DropdownField _materialTargetDropdown;
 
         List<HDRPObjectEntry> _entries = new();
 
@@ -48,14 +49,22 @@ namespace HDRPToURP.Editor
             _resultsList = rootVisualElement.Q<VisualElement>("results-list");
             _scanButton = rootVisualElement.Q<Button>("scan-button");
             _convertButton = rootVisualElement.Q<Button>("convert-button");
+            _materialTargetDropdown = rootVisualElement.Q<DropdownField>("material-target-dropdown");
 
             if (_summaryLabel == null || _logLabel == null || _resultsList == null ||
-                _scanButton == null || _convertButton == null)
+                _scanButton == null || _convertButton == null || _materialTargetDropdown == null)
             {
                 rootVisualElement.Add(new Label("UI 要素の取得に失敗しました。UXML の name 属性を確認してください。"));
                 return;
             }
 
+            _materialTargetDropdown.choices = new List<string>
+            {
+                "デフォルト（LitはLit、UnlitはUnlit）",
+                "強制的に Lit",
+                "強制的に Unlit"
+            };
+            _materialTargetDropdown.index = 0;
             _scanButton.clicked += Scan;
             _convertButton.clicked += ConvertAll;
         }
@@ -97,7 +106,7 @@ namespace HDRPToURP.Editor
 
         void RunConversion()
         {
-            var report = HDRPToURPConverter.ConvertAll(_entries, null);
+            var report = HDRPToURPConverter.ConvertAll(_entries, null, GetMaterialTargetMode());
             if (_logLabel != null)
                 _logLabel.text = string.Join("\n", report.Messages);
             if (_summaryLabel != null)
@@ -148,6 +157,19 @@ namespace HDRPToURP.Editor
             _summaryLabel != null &&
             _logLabel != null &&
             _resultsList != null;
+
+        HDRPToURPMaterialTargetMode GetMaterialTargetMode()
+        {
+            if (_materialTargetDropdown == null)
+                return HDRPToURPMaterialTargetMode.Default;
+
+            return _materialTargetDropdown.index switch
+            {
+                1 => HDRPToURPMaterialTargetMode.ForceLit,
+                2 => HDRPToURPMaterialTargetMode.ForceUnlit,
+                _ => HDRPToURPMaterialTargetMode.Default
+            };
+        }
 
         string GetUxmlPath()
         {
