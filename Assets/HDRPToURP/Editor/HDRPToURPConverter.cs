@@ -61,9 +61,6 @@ namespace HDRPToURP.Editor
                         report.FailedCount++;
                 }
 
-                if (urpAsset != null)
-                    AssignUrpToGraphicsSettings(urpAsset, report);
-
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
             }
@@ -151,15 +148,24 @@ namespace HDRPToURP.Editor
                 return false;
 
             var qualityNames = QualitySettings.names;
-            for (var i = 0; i < qualityNames.Length; i++)
+            var previousQualityLevel = QualitySettings.GetQualityLevel();
+            try
             {
-                var pipeline = QualitySettings.GetRenderPipelineAssetAt(i);
-                if (pipeline != entry.Target)
-                    continue;
+                for (var i = 0; i < qualityNames.Length; i++)
+                {
+                    var pipeline = QualitySettings.GetRenderPipelineAssetAt(i);
+                    if (pipeline != entry.Target)
+                        continue;
 
-                QualitySettings.SetRenderPipelineAssetAt(i, urpAsset);
-                report.Messages.Add($"[Quality] {qualityNames[i]} を URP に変更しました。");
-                return true;
+                    QualitySettings.SetQualityLevel(i, false);
+                    QualitySettings.renderPipeline = urpAsset;
+                    report.Messages.Add($"[Quality] {qualityNames[i]} を URP に変更しました。");
+                    return true;
+                }
+            }
+            finally
+            {
+                QualitySettings.SetQualityLevel(previousQualityLevel, false);
             }
 
             return false;

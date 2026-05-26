@@ -2,9 +2,7 @@
     <Style src="HDRPToURPWindow.uss" />
     <ui:VisualElement class="root">
         <ui:Label text="HDRP to URP" class="title" />
-        <ui:Label text="プロジェクト内の HDRP アセット・コンポーネントを検出し、URP へ変換します。" class="subtitle" />
-
-        <uie:ObjectField name="urp-asset-field" label="URP Pipeline Asset" type="UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset" />
+        <ui:Label text="現在開いているシーンの HDRP アセット・コンポーネントを検出し、URP へ変換します。" class="subtitle" />
 
         <ui:VisualElement class="toolbar">
             <ui:Button name="scan-button" text="再スキャン" class="secondary-button" />

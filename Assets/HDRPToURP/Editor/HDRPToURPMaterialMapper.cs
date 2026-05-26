@@ -51,14 +51,14 @@ namespace HDRPToURP.Editor
         public static bool TryConvert(Material material, out string message)
         {
             message = string.Empty;
-            if (material == null || material.shader == null)
+            if (material == null)
             {
-                message = "Material or shader is null.";
+                message = "Material is null.";
                 return false;
             }
 
-            var sourceShaderName = material.shader.name;
-            if (!HDRPToURPScanner.IsHdrpShader(material.shader))
+            var sourceShaderName = material.shader != null ? material.shader.name : "(missing shader)";
+            if (!HDRPToURPScanner.IsHdrpMaterial(material))
             {
                 message = "Not an HDRP shader.";
                 return false;
@@ -106,6 +106,9 @@ namespace HDRPToURP.Editor
         {
             var data = new Dictionary<string, object>();
             var shader = material.shader;
+            if (shader == null)
+                return data;
+
             var count = shader.GetPropertyCount();
             for (var i = 0; i < count; i++)
             {

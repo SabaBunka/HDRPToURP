@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
-using UnityEditor.UIElements;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 using UnityEngine.UIElements;
 
 namespace HDRPToURP.Editor
@@ -13,7 +11,6 @@ namespace HDRPToURP.Editor
         const string WindowTitle = "HDRP to URP";
         const string UxmlPath = "Assets/HDRPToURP/Editor/UI/HDRPToURPWindow.uxml";
 
-        ObjectField _urpAssetField;
         Label _summaryLabel;
         Label _logLabel;
         VisualElement _resultsList;
@@ -28,7 +25,11 @@ namespace HDRPToURP.Editor
             var window = GetWindow<HDRPToURPWindow>(utility: false, title: WindowTitle, focus: true);
             window.minSize = new Vector2(520f, 420f);
             window.Show();
-            window.TryConvertWithDialog();
+            EditorApplication.delayCall += () =>
+            {
+                if (window != null)
+                    window.TryConvertWithDialog();
+            };
         }
 
         void CreateGUI()
@@ -42,16 +43,18 @@ namespace HDRPToURP.Editor
 
             uxml.CloneTree(rootVisualElement);
 
-            _urpAssetField = rootVisualElement.Q<ObjectField>("urp-asset-field");
             _summaryLabel = rootVisualElement.Q<Label>("summary-label");
             _logLabel = rootVisualElement.Q<Label>("log-label");
             _resultsList = rootVisualElement.Q<VisualElement>("results-list");
             _scanButton = rootVisualElement.Q<Button>("scan-button");
             _convertButton = rootVisualElement.Q<Button>("convert-button");
 
-            var defaultUrp = HDRPToURPConverter.FindDefaultUrpAsset();
-            if (defaultUrp != null)
-                _urpAssetField.value = defaultUrp;
+            if (_summaryLabel == null || _logLabel == null || _resultsList == null ||
+                _scanButton == null || _convertButton == null)
+            {
+                rootVisualElement.Add(new Label("UI 要素の取得に失敗しました。UXML の name 属性を確認してください。"));
+                return;
+            }
 
             _scanButton.clicked += Scan;
             _convertButton.clicked += ConvertAll;
@@ -60,8 +63,11 @@ namespace HDRPToURP.Editor
         void Scan()
         {
             _entries = HDRPToURPScanner.ScanAll();
-            RefreshResultsUi();
-            _logLabel.text = string.Empty;
+            if (IsUiReady())
+            {
+                RefreshResultsUi();
+                _logLabel.text = string.Empty;
+            }
         }
 
         void ConvertAll() => TryConvertWithDialog();
@@ -72,35 +78,26 @@ namespace HDRPToURP.Editor
 
             if (_entries.Count == 0)
             {
-                EditorUtility.DisplayDialog(WindowTitle, "変換対象がありません。先にスキャンを実行してください。", "OK");
-                return;
-            }
-
-            var urpAsset = _urpAssetField?.value as UniversalRenderPipelineAsset;
-            if (urpAsset == null)
-            {
-                var proceed = EditorUtility.DisplayDialog(
+                EditorUtility.DisplayDialog(
                     WindowTitle,
-                    "URP Pipeline Asset が未設定です。マテリアル等は変換しますが、パイプライン設定は変更されません。続行しますか？",
-                    "続行",
-                    "キャンセル");
-                if (!proceed)
-                    return;
+                    "現在開いているシーン内に変換対象の HDRP オブジェクトは見つかりませんでした。対象シーンがロードされているか、検出結果一覧を確認してください。",
+                    "OK");
+                return;
             }
 
             if (!EditorUtility.DisplayDialog(
                     WindowTitle,
-                    $"{_entries.Count} 件の HDRP オブジェクトを URP に変換します。Undo で元に戻せます。続行しますか？",
+                    $"現在開いているシーンの HDRP オブジェクト {_entries.Count} 件を URP に変換します。Undo で元に戻せます。続行しますか？",
                     "変換",
                     "キャンセル"))
                 return;
 
-            RunConversion(urpAsset);
+            RunConversion();
         }
 
-        void RunConversion(UniversalRenderPipelineAsset urpAsset)
+        void RunConversion()
         {
-            var report = HDRPToURPConverter.ConvertAll(_entries, urpAsset);
+            var report = HDRPToURPConverter.ConvertAll(_entries, null);
             if (_logLabel != null)
                 _logLabel.text = string.Join("\n", report.Messages);
             if (_summaryLabel != null)
@@ -115,6 +112,9 @@ namespace HDRPToURP.Editor
 
         void RefreshResultsUi()
         {
+            if (!IsUiReady())
+                return;
+
             _resultsList.Clear();
 
             if (_entries.Count == 0)
@@ -142,6 +142,11 @@ namespace HDRPToURP.Editor
                 _resultsList.Add(row);
             }
         }
+
+        bool IsUiReady() =>
+            _summaryLabel != null &&
+            _logLabel != null &&
+            _resultsList != null;
 
         static void PingTarget(Object target)
         {
