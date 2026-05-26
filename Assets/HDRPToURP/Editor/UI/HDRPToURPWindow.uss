@@ -55,10 +55,17 @@
 .result-row {
     flex-direction: row;
     align-items: center;
+    min-height: 24px;
+    padding-left: 6px;
+    padding-right: 6px;
     padding-top: 3px;
     padding-bottom: 3px;
     border-bottom-width: 1px;
     border-bottom-color: rgba(127, 127, 127, 0.2);
+}
+
+.result-row:hover {
+    background-color: rgba(127, 127, 127, 0.12);
 }
 
 .result-kind {

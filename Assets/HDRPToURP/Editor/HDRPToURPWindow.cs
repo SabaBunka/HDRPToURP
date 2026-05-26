@@ -128,12 +128,13 @@ namespace HDRPToURP.Editor
             {
                 var row = new VisualElement { name = "result-row" };
                 row.AddToClassList("result-row");
+                row.tooltip = "クリックして対象を選択";
+                row.AddManipulator(new Clickable(() => PingTarget(entry.Target)));
 
                 row.Add(new Label(entry.Kind.ToString()) { name = "result-kind" });
                 row.userData = entry;
 
                 var nameLabel = new Label(entry.DisplayName) { name = "result-name" };
-                nameLabel.AddManipulator(new Clickable(() => PingTarget(entry.Target)));
                 row.Add(nameLabel);
 
                 var pathLabel = new Label(GetShortPath(entry.AssetPath)) { name = "result-path" };
