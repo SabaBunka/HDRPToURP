@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <Style src="HDRPToURPWindow.uss" />
+    <ui:VisualElement class="root">
+        <ui:Label text="HDRP to URP" class="title" />
+        <ui:Label text="プロジェクト内の HDRP アセット・コンポーネントを検出し、URP へ変換します。" class="subtitle" />
+
+        <uie:ObjectField name="urp-asset-field" label="URP Pipeline Asset" type="UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset" />
+
+        <ui:VisualElement class="toolbar">
+            <ui:Button name="scan-button" text="再スキャン" class="secondary-button" />
+            <ui:Button name="convert-button" text="すべて URP に変換" class="primary-button" />
+        </ui:VisualElement>
+
+        <ui:Label name="summary-label" text="スキャンしています..." class="summary" />
+
+        <ui:ScrollView name="results-scroll" class="results-scroll">
+            <ui:VisualElement name="results-list" class="results-list" />
+        </ui:ScrollView>
+
+        <ui:ScrollView name="log-scroll" class="log-scroll">
+            <ui:Label name="log-label" text="" class="log-label" />
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>
