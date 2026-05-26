@@ -27,7 +27,7 @@ namespace HDRPToURP.Editor
             EditorApplication.delayCall += () =>
             {
                 if (window != null)
-                    window.TryConvertWithDialog();
+                    window.Scan();
             };
         }
 
